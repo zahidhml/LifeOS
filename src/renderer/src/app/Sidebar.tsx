@@ -1,71 +1,146 @@
-import { NavLink } from "react-router-dom";
+import React from "react";
+import { motion } from "framer-motion";
 import {
-  LayoutDashboard,
+  Home,
   CheckSquare,
-  Repeat,
-  BookOpen,
-  Target,
-  FolderKanban,
+  GraduationCap,
+  User,
+  LineChart,
   Settings,
+  HelpCircle,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
+import { useShellStore } from "../shared/stores/useShellStore";
 import { cn } from "../shared/utils/cn";
+import { Button } from "../shared/components/ui/Button";
 
-const NAV_ITEMS = [
-  { name: "Dashboard", path: "/", icon: LayoutDashboard },
-  { name: "Tasks", path: "/tasks", icon: CheckSquare },
-  { name: "Habits", path: "/habits", icon: Repeat },
-  { name: "Journal", path: "/journal", icon: BookOpen },
-  { name: "Goals", path: "/goals", icon: Target },
-  { name: "Projects", path: "/projects", icon: FolderKanban },
-];
-
-export function Sidebar() {
-  return (
-    <aside className="w-64 h-full bg-slate-50 dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col pt-14 pb-4">
-      <div className="px-4 mb-6">
-        <h2 className="text-xs font-semibold text-slate-400 tracking-wider uppercase mb-3">
-          Modules
-        </h2>
-        <nav className="space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-                    isActive
-                      ? "bg-primary/10 text-primary dark:text-blue-400"
-                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200",
-                  )
-                }
-              >
-                <Icon size={18} strokeWidth={2} />
-                {item.name}
-              </NavLink>
-            );
-          })}
-        </nav>
-      </div>
-
-      <div className="mt-auto px-4">
-        <NavLink
-          to="/settings"
-          className={({ isActive }) =>
-            cn(
-              "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-              isActive
-                ? "bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-                : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200",
-            )
-          }
-        >
-          <Settings size={18} strokeWidth={2} />
-          Settings
-        </NavLink>
-      </div>
-    </aside>
-  );
+interface NavItemProps {
+  icon: React.ElementType;
+  label: string;
+  active?: boolean;
+  expanded: boolean;
 }
+
+const NavItem: React.FC<NavItemProps> = ({
+  icon: Icon,
+  label,
+  active,
+  expanded,
+}) => {
+  return (
+    <button
+      className={cn(
+        "flex w-full items-center rounded-md px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50",
+        active
+          ? "bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-primary-400"
+          : "text-muted hover:bg-neutral-100 dark:hover:bg-neutral-800",
+        !expanded && "justify-center px-0",
+      )}
+      title={!expanded ? label : undefined}
+    >
+      <Icon className="h-4 w-4 shrink-0" />
+      {expanded && (
+        <motion.span
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -10 }}
+          className="ml-3 truncate"
+        >
+          {label}
+        </motion.span>
+      )}
+    </button>
+  );
+};
+
+export const Sidebar: React.FC = () => {
+  const { sidebarExpanded, toggleSidebar } = useShellStore();
+
+  return (
+    <motion.aside
+      initial={false}
+      animate={{ width: sidebarExpanded ? 240 : 64 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+      className="flex h-full shrink-0 flex-col border-r border-default bg-surface py-4 overflow-hidden"
+    >
+      <div className="flex px-4 mb-4 items-center justify-between">
+        {sidebarExpanded && (
+          <span className="text-xs font-semibold uppercase text-muted tracking-wider">
+            Navigation
+          </span>
+        )}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-6 w-6 ml-auto shrink-0"
+          onClick={toggleSidebar}
+        >
+          {sidebarExpanded ? (
+            <PanelLeftClose className="h-4 w-4" />
+          ) : (
+            <PanelLeftOpen className="h-4 w-4" />
+          )}
+        </Button>
+      </div>
+
+      <nav className="flex-1 space-y-1 px-2 overflow-y-auto">
+        <NavItem icon={Home} label="Home" active expanded={sidebarExpanded} />
+
+        {sidebarExpanded && (
+          <div className="mt-4 mb-2 px-3 text-xs font-semibold text-muted">
+            Core
+          </div>
+        )}
+        <NavItem
+          icon={CheckSquare}
+          label="Productivity"
+          expanded={sidebarExpanded}
+        />
+        <NavItem
+          icon={GraduationCap}
+          label="Learning"
+          expanded={sidebarExpanded}
+        />
+        <NavItem icon={User} label="Personal" expanded={sidebarExpanded} />
+        <NavItem
+          icon={LineChart}
+          label="Analytics"
+          expanded={sidebarExpanded}
+        />
+
+        {sidebarExpanded && (
+          <div className="mt-4 mb-2 px-3 text-xs font-semibold text-muted">
+            System
+          </div>
+        )}
+        <NavItem icon={Package} label="Features" expanded={sidebarExpanded} />
+        <NavItem icon={Settings} label="Settings" expanded={sidebarExpanded} />
+        <NavItem icon={HelpCircle} label="Support" expanded={sidebarExpanded} />
+      </nav>
+
+      <div className="mt-auto px-4 pb-2 border-t border-default pt-4">
+        {sidebarExpanded ? (
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-8 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center">
+              <User className="h-4 w-4 text-primary-600 dark:text-primary-400" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-sm font-medium text-primary leading-none">
+                Architect
+              </span>
+              <span className="text-xs text-muted">Lvl 14 · 350 XP</span>
+            </div>
+          </div>
+        ) : (
+          <div className="flex justify-center">
+            <div className="h-8 w-8 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center">
+              <User className="h-4 w-4 text-primary-600 dark:text-primary-400" />
+            </div>
+          </div>
+        )}
+      </div>
+    </motion.aside>
+  );
+};

@@ -28,6 +28,14 @@ const api = {
   // Application
   getVersion: () => invoke<string>(IpcChannel.APP_GET_VERSION),
 
+  // Window
+  window: {
+    minimize: () => invoke<void>(IpcChannel.WINDOW_MINIMIZE),
+    maximize: () => invoke<void>(IpcChannel.WINDOW_MAXIMIZE),
+    close: () => invoke<void>(IpcChannel.WINDOW_CLOSE),
+    isMaximized: () => invoke<boolean>(IpcChannel.WINDOW_IS_MAXIMIZED),
+  },
+
   // Theme
   theme: {
     get: () => invoke<string>(IpcChannel.THEME_GET),

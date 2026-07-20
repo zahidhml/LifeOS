@@ -1,14 +1,22 @@
 import React from "react";
 import { cn } from "../../utils/cn";
+import { motion, HTMLMotionProps } from "framer-motion";
 
 export const Card = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
-  <div
+  HTMLMotionProps<"div"> & { interactive?: boolean; glass?: boolean }
+>(({ className, interactive = false, glass = false, ...props }, ref) => (
+  <motion.div
     ref={ref}
+    whileHover={interactive ? { scale: 1.01, y: -2 } : {}}
+    transition={{ type: "spring", stiffness: 300, damping: 30 }}
     className={cn(
-      "rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 shadow-sm",
+      "rounded-2xl border transition-colors",
+      glass
+        ? "glass text-primary"
+        : "bg-surface border-default text-primary shadow-sm",
+      interactive &&
+        "cursor-pointer hover:shadow-md hover:border-primary-200 dark:hover:border-primary-800",
       className,
     )}
     {...props}
@@ -35,7 +43,7 @@ export const CardTitle = React.forwardRef<
   <h3
     ref={ref}
     className={cn(
-      "text-lg font-semibold leading-none tracking-tight",
+      "text-h3 font-semibold leading-none tracking-tight",
       className,
     )}
     {...props}

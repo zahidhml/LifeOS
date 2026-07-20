@@ -3,11 +3,29 @@ import { IpcRouter } from "./core/IpcRouter";
 import { IpcChannel } from "../../shared/ipc/types";
 import { BackupManager } from "../services/infrastructure/BackupManager";
 import { backupRestoreSchema } from "../../shared/ipc/validators";
+import { WindowManager } from "../core/WindowManager";
 
 export function setupIpcHandlers() {
   // App Domain
   IpcRouter.register(IpcChannel.APP_GET_VERSION, () => {
     return app.getVersion();
+  });
+
+  // Window Domain
+  IpcRouter.register(IpcChannel.WINDOW_MINIMIZE, () => {
+    WindowManager.minimize();
+  });
+
+  IpcRouter.register(IpcChannel.WINDOW_MAXIMIZE, () => {
+    WindowManager.toggleMaximize();
+  });
+
+  IpcRouter.register(IpcChannel.WINDOW_CLOSE, () => {
+    WindowManager.close();
+  });
+
+  IpcRouter.register(IpcChannel.WINDOW_IS_MAXIMIZED, () => {
+    return WindowManager.isMaximized();
   });
 
   // Backup Domain

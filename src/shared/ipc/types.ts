@@ -9,6 +9,12 @@ export enum IpcChannel {
   BACKUP_CREATE = "backup:create",
   BACKUP_RESTORE = "backup:restore",
 
+  // Window Controls
+  WINDOW_MINIMIZE = "window:minimize",
+  WINDOW_MAXIMIZE = "window:maximize",
+  WINDOW_CLOSE = "window:close",
+  WINDOW_IS_MAXIMIZED = "window:isMaximized",
+
   // Theme
   THEME_GET = "theme:get",
   THEME_SET = "theme:set",

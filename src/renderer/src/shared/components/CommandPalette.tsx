@@ -1,266 +1,67 @@
-import { useEffect, useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  Search,
-  LayoutDashboard,
-  CheckSquare,
-  Repeat,
-  FolderKanban,
-  Target,
-  Moon,
-  Sun,
-  Monitor,
-} from "lucide-react";
-import { useCommandStore } from "../store/useCommandStore";
-import { cn } from "../utils/cn";
+import React, { useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search } from "lucide-react";
+import { useShellStore } from "../stores/useShellStore";
 
-interface Command {
-  id: string;
-  title: string;
-  icon: any;
-  action: () => void;
-  category: "Navigation" | "Actions" | "Theme";
-}
-
-export function CommandPalette() {
-  const { isOpen, close, toggle } = useCommandStore();
-  const [query, setQuery] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const navigate = useNavigate();
-
-  const commands: Command[] = [
-    // Navigation
-    {
-      id: "nav-home",
-      title: "Go to Dashboard",
-      icon: LayoutDashboard,
-      category: "Navigation",
-      action: () => navigate("/"),
-    },
-    {
-      id: "nav-tasks",
-      title: "Go to Tasks",
-      icon: CheckSquare,
-      category: "Navigation",
-      action: () => navigate("/tasks"),
-    },
-    {
-      id: "nav-habits",
-      title: "Go to Habits",
-      icon: Repeat,
-      category: "Navigation",
-      action: () => navigate("/habits"),
-    },
-    {
-      id: "nav-projects",
-      title: "Go to Projects",
-      icon: FolderKanban,
-      category: "Navigation",
-      action: () => navigate("/projects"),
-    },
-    {
-      id: "nav-goals",
-      title: "Go to Goals",
-      icon: Target,
-      category: "Navigation",
-      action: () => navigate("/goals"),
-    },
-
-    // Theme (Simulated actions for now until ThemeEngine is built)
-    {
-      id: "theme-dark",
-      title: "Switch to Dark Mode",
-      icon: Moon,
-      category: "Theme",
-      action: () => document.documentElement.classList.add("dark"),
-    },
-    {
-      id: "theme-light",
-      title: "Switch to Light Mode",
-      icon: Sun,
-      category: "Theme",
-      action: () => document.documentElement.classList.remove("dark"),
-    },
-    {
-      id: "theme-system",
-      title: "Switch to System Theme",
-      icon: Monitor,
-      category: "Theme",
-      action: () => {
-        if (window.matchMedia("(prefers-color-scheme: dark)").matches)
-          document.documentElement.classList.add("dark");
-        else document.documentElement.classList.remove("dark");
-      },
-    },
-  ];
-
-  // Filter commands
-  const filteredCommands =
-    query === ""
-      ? commands
-      : commands.filter(
-          (command) =>
-            command.title.toLowerCase().includes(query.toLowerCase()) ||
-            command.category.toLowerCase().includes(query.toLowerCase()),
-        );
+export const CommandPalette: React.FC = () => {
+  const { commandPaletteOpen, setCommandPaletteOpen } = useShellStore();
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        toggle();
+        setCommandPaletteOpen(!commandPaletteOpen);
       }
-      if (e.key === "Escape" && isOpen) {
-        e.preventDefault();
-        close();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, toggle, close]);
-
-  useEffect(() => {
-    if (isOpen && inputRef.current) {
-      inputRef.current.focus();
-      setQuery("");
-      setSelectedIndex(0);
-    }
-  }, [isOpen]);
-
-  // Handle keyboard navigation within the palette
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleListNavigation = (e: KeyboardEvent) => {
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % filteredCommands.length);
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setSelectedIndex(
-          (prev) =>
-            (prev - 1 + filteredCommands.length) % filteredCommands.length,
-        );
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        if (filteredCommands[selectedIndex]) {
-          filteredCommands[selectedIndex].action();
-          close();
-        }
+      if (e.key === "Escape" && commandPaletteOpen) {
+        setCommandPaletteOpen(false);
       }
     };
 
-    window.addEventListener("keydown", handleListNavigation);
-    return () => window.removeEventListener("keydown", handleListNavigation);
-  }, [isOpen, filteredCommands, selectedIndex, close]);
-
-  if (!isOpen) return null;
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, [commandPaletteOpen, setCommandPaletteOpen]);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] sm:pt-[20vh]">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
-        onClick={close}
-      />
-
-      {/* Modal */}
-      <div className="relative w-full max-w-xl transform overflow-hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl transition-all animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[60vh]">
-        {/* Search Input */}
-        <div className="relative border-b border-slate-100 dark:border-slate-800 shrink-0">
-          <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            size={20}
+    <AnimatePresence>
+      {commandPaletteOpen && (
+        <React.Fragment>
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[200] bg-app/80 backdrop-blur-sm"
+            onClick={() => setCommandPaletteOpen(false)}
           />
-          <input
-            ref={inputRef}
-            type="text"
-            className="w-full h-14 pl-12 pr-4 bg-transparent text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-0 text-lg"
-            placeholder="Search commands, navigate, or create..."
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setSelectedIndex(0); // reset selection on type
-            }}
-          />
-        </div>
 
-        {/* Results */}
-        <div className="overflow-y-auto p-2 flex-1 scroll-smooth">
-          {filteredCommands.length === 0 ? (
-            <div className="py-14 text-center text-sm text-slate-500">
-              No results found for &quot;{query}&quot;
+          {/* Palette Modal */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: "-40%" }}
+            animate={{ opacity: 1, scale: 1, y: "-50%" }}
+            exit={{ opacity: 0, scale: 0.95, y: "-40%" }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="fixed left-1/2 top-1/2 z-[201] w-full max-w-2xl -translate-x-1/2 rounded-2xl border border-default bg-surface shadow-xl overflow-hidden"
+          >
+            <div className="flex items-center border-b border-default px-4">
+              <Search className="h-5 w-5 text-muted shrink-0" />
+              <input
+                autoFocus
+                placeholder="Type a command or search..."
+                className="flex h-14 w-full rounded-md bg-transparent py-3 pl-3 pr-4 text-primary placeholder:text-muted focus:outline-none"
+              />
+              <kbd className="inline-flex h-6 items-center rounded border border-default bg-app px-2 font-mono text-xs font-medium text-muted shrink-0">
+                ESC
+              </kbd>
             </div>
-          ) : (
-            <div className="space-y-1">
-              {filteredCommands.map((command, idx) => {
-                const Icon = command.icon;
-                const isSelected = idx === selectedIndex;
-
-                return (
-                  <button
-                    key={command.id}
-                    onClick={() => {
-                      command.action();
-                      close();
-                    }}
-                    onMouseEnter={() => setSelectedIndex(idx)}
-                    className={cn(
-                      "w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left transition-colors duration-100",
-                      isSelected
-                        ? "bg-primary text-white"
-                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800",
-                    )}
-                  >
-                    <Icon
-                      size={18}
-                      className={cn(
-                        isSelected ? "text-white" : "text-slate-400",
-                      )}
-                    />
-                    <span className="text-sm font-medium">{command.title}</span>
-                    <span
-                      className={cn(
-                        "ml-auto text-[10px] uppercase tracking-wider font-semibold",
-                        isSelected ? "text-primary-100" : "text-slate-400",
-                      )}
-                    >
-                      {command.category}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="max-h-80 overflow-y-auto p-2">
+              <div className="px-2 py-4 text-center text-sm text-muted">
+                No recent searches. Architecture stubbed for future FTS indices.
+              </div>
             </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="px-4 py-3 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 flex items-center gap-4 shrink-0">
-          <span className="flex items-center gap-1">
-            <kbd className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded">
-              ↑
-            </kbd>{" "}
-            <kbd className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded">
-              ↓
-            </kbd>{" "}
-            to navigate
-          </span>
-          <span className="flex items-center gap-1">
-            <kbd className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded">
-              Enter
-            </kbd>{" "}
-            to select
-          </span>
-          <span className="flex items-center gap-1">
-            <kbd className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded">
-              Esc
-            </kbd>{" "}
-            to close
-          </span>
-        </div>
-      </div>
-    </div>
+          </motion.div>
+        </React.Fragment>
+      )}
+    </AnimatePresence>
   );
-}
+};

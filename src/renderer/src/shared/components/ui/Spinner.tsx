@@ -13,7 +13,7 @@ export const Spinner: React.FC<{
   return (
     <div
       className={cn(
-        "animate-spin rounded-full border-primary border-t-transparent",
+        "animate-spin rounded-full border-primary-500 border-t-transparent",
         sizes[size],
         className,
       )}

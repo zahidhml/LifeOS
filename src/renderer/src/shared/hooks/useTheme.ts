@@ -1,4 +1,4 @@
-import { useThemeStore } from "../store/themeStore";
+import { useThemeStore } from "../../store/themeStore";
 
 export const useTheme = () => {
   const { isDarkMode, toggleTheme, setTheme } = useThemeStore();

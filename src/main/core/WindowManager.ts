@@ -16,7 +16,8 @@ export class WindowManager {
       minHeight: 600,
       show: false,
       autoHideMenuBar: true,
-      titleBarStyle: "hiddenInset",
+      frame: false,
+      transparent: true,
       webPreferences: {
         preload: path.join(__dirname, "../preload/index.js"),
         sandbox: false,
@@ -49,5 +50,26 @@ export class WindowManager {
 
   static getMainWindow(): BrowserWindow | null {
     return this.mainWindow;
+  }
+
+  static minimize(): void {
+    if (this.mainWindow) this.mainWindow.minimize();
+  }
+
+  static toggleMaximize(): void {
+    if (!this.mainWindow) return;
+    if (this.mainWindow.isMaximized()) {
+      this.mainWindow.unmaximize();
+    } else {
+      this.mainWindow.maximize();
+    }
+  }
+
+  static close(): void {
+    if (this.mainWindow) this.mainWindow.close();
+  }
+
+  static isMaximized(): boolean {
+    return this.mainWindow ? this.mainWindow.isMaximized() : false;
   }
 }
