@@ -7,6 +7,8 @@ import { StatusBar } from "./StatusBar";
 import { CommandPalette } from "../shared/components/CommandPalette";
 import { Spinner } from "../shared/components/ui/Spinner";
 
+import { UpdateNotification } from "../features/platform/components/UpdateNotification";
+
 export const Layout: React.FC = () => {
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-app text-primary selection:bg-primary-500/30">
@@ -40,6 +42,7 @@ export const Layout: React.FC = () => {
 
       {/* 4. Global Overlays */}
       <CommandPalette />
+      <UpdateNotification />
     </div>
   );
 };

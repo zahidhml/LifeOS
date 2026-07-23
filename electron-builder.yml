@@ -1,0 +1,23 @@
+appId: com.lifeos.app
+productName: LifeOS
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - prisma/**/*
+extraResources:
+  - from: prisma
+    to: prisma
+publish:
+  provider: github
+win:
+  target: nsis
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: LifeOS

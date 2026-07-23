@@ -64,6 +64,21 @@ const api = {
       return invoke<boolean>(IpcChannel.BACKUP_RESTORE, parsed.data);
     },
   },
+
+  // Deployment
+  deployment: {
+    checkForUpdates: () => invoke<void>(IpcChannel.UPDATE_CHECK),
+    installUpdate: () => invoke<void>(IpcChannel.UPDATE_INSTALL),
+    onUpdateAvailable: (callback: (info: any) => void) => {
+      ipcRenderer.on("update-available", (_, info) => callback(info));
+    },
+    onUpdateDownloaded: (callback: (info: any) => void) => {
+      ipcRenderer.on("update-downloaded", (_, info) => callback(info));
+    },
+    onUpdateProgress: (callback: (info: any) => void) => {
+      ipcRenderer.on("update-download-progress", (_, info) => callback(info));
+    },
+  },
 };
 
 // Export the type so the renderer can consume it for full typesafety

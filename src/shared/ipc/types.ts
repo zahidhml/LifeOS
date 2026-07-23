@@ -19,5 +19,9 @@ export enum IpcChannel {
   THEME_GET = "theme:get",
   THEME_SET = "theme:set",
 
+  // Deployment / Updates
+  UPDATE_CHECK = "update:check",
+  UPDATE_INSTALL = "update:install",
+
   // Module domains will be added here as needed
 }
